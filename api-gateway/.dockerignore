@@ -1,0 +1,13 @@
+# Build output is created inside the image; copying it in would only slow the build down.
+target/
+
+# IDE and VCS noise: useless in the build context and it would bust the layer cache.
+.idea/
+*.iml
+.git/
+.gitignore
+
+# The image is built with ./mvnw (Linux); the Windows variant and the generated help file
+# are not needed. src/test is NOT ignored: -DskipTests still compiles the tests.
+mvnw.cmd
+HELP.md
