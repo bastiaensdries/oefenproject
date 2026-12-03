@@ -25,6 +25,7 @@ De volledige opdracht en de scope staan in `docs/opdracht.md`. Lees dat bestand 
 - Group id: `be.dries` — package per service: `be.dries.<servicenaam zonder streepje>` (bv. `be.dries.festivalservice`)
 - Lombok is toegestaan
 - Elke service staat in een eigen submap in de root van dit project
+- **Documentatie:** jouw kennis van Spring Boot 4 / Spring Cloud kan verouderd zijn. Gebruik de Context7-MCP om de actuele documentatie op te zoeken voor je configuratie-eigenschappen, starters of API's gebruikt waar je niet 100% zeker van bent.
 
 | Component | Map | Poort | Database |
 |---|---|---|---|
