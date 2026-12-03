@@ -1,0 +1,36 @@
+# AGENTS.md — Festival Tracker (oefenproject)
+
+## Wat dit project is
+Een **oefenproject** dat een verkleinde versie is van een schoolproject (vak APT, Thomas More).
+Doel: de werkwijze leren voor een microservice-backend in Java Spring Boot, gecontaineriseerd met Docker,
+gebouwd met GitHub Actions en gedeployed met Docker Compose.
+De volledige opdracht en de scope staan in `docs/opdracht.md`. Lees dat bestand altijd.
+
+## Leesvolgorde bij de start van elke sessie
+1. `AGENTS.md` (dit bestand)
+2. `docs/opdracht.md`
+3. Het bestand met het **hoogste nummer** in `docs/handovers/` (als er een is)
+
+## Werkafspraken
+- Werk **één stap tegelijk** (de stappen staan in `docs/opdracht.md`). Begin nooit aan een volgende stap zonder akkoord van de gebruiker.
+- Leg bij elk bestand dat je maakt in 1–2 zinnen uit **wat** het doet en **waarom** het zo is opgebouwd. De gebruiker wil alles begrijpen.
+- Voeg geen dependencies, services of bestanden toe die niet in de opdracht staan zonder het eerst te vragen.
+- Is iets onduidelijk? Stel een vraag in plaats van te gokken.
+- Schrijf code en commentaar in het **Engels**, uitleg aan de gebruiker in het **Nederlands**.
+- De gebruiker werkt op **Windows** (PowerShell). Geef commando's in PowerShell-syntax.
+
+## Technische keuzes (vast)
+- Java 21, Spring Boot 3.x, Maven (gebruik de Maven Wrapper `mvnw`)
+- Group id: `be.dries` — package per service: `be.dries.<servicenaam zonder streepje>` (bv. `be.dries.festivalservice`)
+- Lombok is toegestaan
+- Elke service staat in een eigen submap in de root van dit project
+
+| Component | Map | Poort | Database |
+|---|---|---|---|
+| festival-service | `festival-service/` | 8081 | MySQL (`festivaldb`) |
+| review-service | `review-service/` | 8082 | MongoDB (`reviewdb`) |
+| api-gateway | `api-gateway/` | 8080 | — |
+
+## Handover
+Aan het einde van een sessie gebruikt de gebruiker `/handover`. Dat maakt een nieuw bestand in `docs/handovers/`.
+Bij de start van een nieuwe sessie gebruikt de gebruiker `/start`.
