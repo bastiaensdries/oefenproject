@@ -78,6 +78,18 @@ Onder `be.dries.<servicenaam>` staat per laag een eigen package:
 - **Elke integratietest begint in `@BeforeEach` met `repository.deleteAll()`** en bouwt daarna pas de eigen testdata op. De container en de database worden gedeeld tussen testklassen, dus geen enkele test mag afhangen van wat een andere test heeft achtergelaten.
 - `.\mvnw.cmd test` vereist een draaiende Docker (lokaal Docker Desktop; GitHub Actions heeft Docker standaard).
 - Unit tests op de service-laag gebruiken Mockito (`@ExtendWith(MockitoExtension.class)`) en starten geen Spring-context.
+- **De gateway heeft geen database**, dus geen Testcontainers. Zijn routetest start de echte gateway op een random poort en zet **WireMock-stubs** in de plaats van de services: `FESTIVAL_SERVICE_URL` en `REVIEW_SERVICE_URL` worden via `@DynamicPropertySource` naar de stubs gepoint, zodat de routeconfiguratie zelf getest wordt en niet een kopie ervan. De stubs starten in een **statische initializer**, want `@DynamicPropertySource` wordt al tijdens het aanmaken van de context uitgevoerd. WireMock staat **niet** in de Boot-BOM, dus die versie staat expliciet in `api-gateway/pom.xml`.
+
+## api-gateway (uitzondering op de laagconventies)
+
+De gateway doet alleen routing. Hij heeft daarom **geen** `controller/`, `service/`, `repository/`, `model/`, `dto/`, `mapper/`, `exception/`- of `config/`-package: er valt niets te mappen, te valideren of op te slaan, want request en response gaan ongewijzigd door. Voeg die lagen niet toe "voor de symmetrie".
+
+- **Variant:** Server WebMVC (`spring-cloud-starter-gateway-server-webmvc`, Initializr-id `cloud-gateway`), **niet** de reactieve variant (`cloud-gateway-reactive` → `spring-cloud-starter-gateway-server-webflux`). Waarom: festival- en review-service zijn ook Spring MVC, en voor vijf routes levert een non-blocking model geen winst op — wel een tweede programmeermodel in het project.
+- **Versie:** Spring Cloud **2026.0.0** (Paddington) hoort bij Boot 4.2.0. Initializr zet die in de property `spring-cloud.version` en importeert de BOM; nooit handmatig een andere release train kiezen (de BOM bepaalt de gateway-versie).
+- **Eigenschappen:** de routes staan onder `spring.cloud.gateway.server.webmvc.routes`. Het prefix uit 4.x (`spring.cloud.gateway.routes`) bestaat in 5.x niet meer en wordt stil genegeerd — je merkt dat pas aan een 404 op elk pad.
+- **Geen service discovery** (geen Eureka): `uri` is een gewone `http://`-URI, geen `lb://`. De URL's komen uit omgevingsvariabelen met een lokale standaardwaarde, net als de databankinstellingen: `${FESTIVAL_SERVICE_URL:http://localhost:8081}` en `${REVIEW_SERVICE_URL:http://localhost:8082}`. In Docker Compose (stap 7) worden dat de servicenamen.
+- **Geen pad-herschrijving:** de services serveren `/festivals` en `/reviews` zelf al, dus er is geen `StripPrefix`/`RewritePath`-filter nodig. Zo'n filter zou juist paden wegknippen die de services verwachten.
+- Geen database, geen `DataSeeder`, geen Lombok, geen validatie. De gateway heeft alleen `spring.application.name`, `server.port=8080` en de routes.
 
 ## Handover
 Aan het einde van een sessie gebruikt de gebruiker `/handover`. Dat maakt een nieuw bestand in `docs/handovers/`.
