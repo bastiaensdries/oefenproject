@@ -10,7 +10,7 @@ Stap 1 van `docs/opdracht.md` opstarten: de festival-service (MySQL, poort 8081)
   - `pom.xml` (parent `org.springframework.boot:spring-boot-starter-parent:4.2.0`, Java 21, starters: `data-jpa`, `validation`, `webmvc`, `mysql-connector-j`, `lombok`, teststarters per module)
   - `mvnw`, `mvnw.cmd`, `.mvn/wrapper/maven-wrapper.properties` (Maven 3.10.2)
   - `src/main/java/be/dries/festivalservice/FestivalServiceApplication.java`
-  - `src/main/resources/application.properties` (nog leeg)
+  - `src/main/resources/application.properties` (bevat alleen `spring.application.name`)
   - `src/test/java/be/dries/festivalservice/FestivalServiceApplicationTests.java` (`contextLoads`)
   - `.gitignore`, `.gitattributes` (let op: `.gitignore` negeert ook `HELP.md`, dus dat bestand is bewust niet gecommit)
 
@@ -27,9 +27,9 @@ Commits: `c70543b` (conventies), `7aaa087` (Boot 4.x), `a8490fa` (scaffold).
 
 ## Problemen en valkuilen
 - **`https://start.spring.io/starter.pom` bestaat niet meer** → 404. Gebruik `starter.zip` en pak die uit.
-- **Initializr-versie `4.2.0.RELEASE` bestaat niet in Maven Central** → build faalt met "Non-resolvable parent POM". Oplossing: parent-versie in `pom.xml` op `4.2.0` zetten. Doe dit ook bij de volgende services.
+- **Zelf `bootVersion=4.2.0.RELEASE` meegegeven aan Initializr** → die waarde kwam zo in de `pom.xml`, maar in Maven Central heet de versie `4.2.0` → build faalde met "Non-resolvable parent POM". Oorzaak lag bij ons commando, niet bij Initializr. Bij de volgende services: laat `bootVersion` weg (dan kiest Initializr zelf de juiste standaardversie) of gebruik `4.2.0` zonder `.RELEASE`.
 - **`Invoke-WebRequest` gaf vage fouten** (o.a. NonInteractive prompt). `curl.exe` werkt wel; gebruik dat voor de downloads.
-- **Zip uitpakken:** de zip bevat de bestanden in de root. Pak dus uit naar `.\festival-service`, niet naar de projectroot, anders overschrijf je `pom.xml`-achtige bestanden op rootniveau (nu niet aan de hand, wel opletten).
+- **Zip uitpakken:** de zip bevat al een map met de naam van het artifact (`festival-service/`). Pak dus uit in de projectroot (`-DestinationPath .`), niet in `.\festival-service`, anders krijg je `festival-service\festival-service\`.
 - Spring Boot 4 brengt Jackson 3 en Spring Framework 7; lesstof/tutorials over Boot 3 kunnen afwijken.
 
 ## Huidige toestand
