@@ -31,6 +31,28 @@ De volledige opdracht en de scope staan in `docs/opdracht.md`. Lees dat bestand 
 | review-service | `review-service/` | 8082 | MongoDB (`reviewdb`) |
 | api-gateway | `api-gateway/` | 8080 | — |
 
+## Conventies (gelden voor alle services)
+
+### Lagen en packages
+Onder `be.dries.<servicenaam>` staat per laag een eigen package:
+
+- `controller/` — dun, alleen HTTP. `@Valid` op input, `ResponseEntity` terug, 200 voor GET en 201 Created voor POST. Roept nooit rechtstreeks de repository aan.
+- `service/` — interface `<X>Service` + implementatie `<X>ServiceImpl`. De controller kent alleen de interface. `@Transactional` staat op de implementatie.
+- `repository/` — Spring Data-interfaces.
+- `model/` — entities.
+- `dto/` — request- en response-DTO's als Java records.
+- `mapper/` — handmatige mapper entity ↔ DTO (geen MapStruct).
+- `exception/` — eigen exceptions + `GlobalExceptionHandler` (`@RestControllerAdvice`) met JSON-foutbody.
+- `config/` — `DataSeeder` (`CommandLineRunner`) die alleen seedt als de tabel leeg is.
+
+### Afspraken
+- De entity verlaat de service-laag nooit; naar buiten gaan alleen DTO's.
+- Constructor injection via `@RequiredArgsConstructor` met `private final` velden; geen `@Autowired` op velden.
+- Databankinstellingen via omgevingsvariabelen met standaardwaarde, bv. `${DB_HOST:localhost}`.
+- JPA: `ddl-auto=update`; testdata via de seeder, die alleen vult als de tabel leeg is.
+- Foutafhandeling: eigen exceptions + `GlobalExceptionHandler` met een JSON-foutbody.
+- Git: na elke afgeronde deeltaak een commit met een duidelijke boodschap.
+
 ## Handover
 Aan het einde van een sessie gebruikt de gebruiker `/handover`. Dat maakt een nieuw bestand in `docs/handovers/`.
 Bij de start van een nieuwe sessie gebruikt de gebruiker `/start`.
