@@ -33,8 +33,11 @@ De volledige opdracht en de scope staan in `docs/opdracht.md`. Lees dat bestand 
 | review-service | `review-service/` | 8082 | MongoDB (`reviewdb`) |
 | api-gateway | `api-gateway/` | 8080 | — |
 | MySQL (dev-container) | `docker-compose.dev.yml` | **3307** → 3306 | `festivaldb` |
+| MongoDB (dev-container) | `docker-compose.dev.yml` | 27017 → 27017 | `reviewdb` |
 
 De dev-MySQL luistert op **host-poort 3307**, niet op 3306: poort 3306 is op deze machine al bezet door de lokale Windows-service `MySQL80`. Binnen het Docker-netwerk blijft de database op 3306 staan, dus in `docker-compose.yml` (stap 7) gebruiken de services `DB_PORT=3306` met de servicenaam als `DB_HOST`. De standaardwaarde in `application.properties` is daarom `DB_PORT:3307` (lokaal draaien vanaf de host) en kan via de omgevingsvariabele worden overschreven.
+
+De dev-MongoDB luistert op de standaardpoort **27017** (die was vrij op deze machine) en heeft een dev-only root-user `review`/`review`, net als de zwakke `festival`/`festival` van MySQL. De root-user staat in de `admin`-database, daarom eindigt de Mongo-URI op `?authSource=admin`; de database `reviewdb` ontstaat pas bij de eerste schrijfactie. Net als bij MySQL worden `MONGO_HOST` en `MONGO_PORT` in stap 7 overschreven met de servicenaam en poort 27017.
 
 ## Conventies (gelden voor alle services)
 
@@ -42,7 +45,7 @@ De dev-MySQL luistert op **host-poort 3307**, niet op 3306: poort 3306 is op dez
 Onder `be.dries.<servicenaam>` staat per laag een eigen package:
 
 - `controller/` — dun, alleen HTTP. `@Valid` op input, `ResponseEntity` terug, 200 voor GET en 201 Created voor POST. Roept nooit rechtstreeks de repository aan.
-- `service/` — interface `<X>Service` + implementatie `<X>ServiceImpl`. De controller kent alleen de interface. `@Transactional` staat op de implementatie.
+- `service/` — interface `<X>Service` + implementatie `<X>ServiceImpl`. De controller kent alleen de interface. `@Transactional` staat op de implementatie (alleen bij JPA-services, zie Afspraken).
 - `repository/` — Spring Data-interfaces.
 - `model/` — entities.
 - `dto/` — request- en response-DTO's als Java records.
@@ -55,6 +58,7 @@ Onder `be.dries.<servicenaam>` staat per laag een eigen package:
 - Constructor injection via `@RequiredArgsConstructor` met `private final` velden; geen `@Autowired` op velden.
 - Databankinstellingen via omgevingsvariabelen met standaardwaarde, bv. `${DB_HOST:localhost}`.
 - JPA: `ddl-auto=update`; testdata via de seeder, die alleen vult als de tabel leeg is.
+- **MongoDB-services gebruiken geen `@Transactional`**: MongoDB-transacties vereisen een replica set, en de dev-container is een losse `mongod`. Het is ook niet nodig: elke schrijfactie raakt één document en is op zichzelf al atomair. `@Transactional` zou hier alleen een fout opleveren of de boel onnodig complex maken.
 - Foutafhandeling: eigen exceptions + `GlobalExceptionHandler` met een JSON-foutbody.
 - Git: na elke afgeronde deeltaak een commit met een duidelijke boodschap.
 

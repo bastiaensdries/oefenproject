@@ -1,4 +1,4 @@
-# Local development infrastructure only: the MySQL database for festival-service.
+# Local development infrastructure only: MySQL for festival-service and MongoDB for review-service.
 # The full stack (services + databases) is defined in docker-compose.yml (step 7).
 # Start with: docker compose -f docker-compose.dev.yml up -d
 
@@ -6,6 +6,8 @@ services:
   mysql:
     image: mysql:8.4
     container_name: festival-mysql
+    # Bring the database back up after a Docker restart; it is stateless infrastructure.
+    restart: unless-stopped
     environment:
       MYSQL_DATABASE: festivaldb
       MYSQL_USER: festival
@@ -27,5 +29,30 @@ services:
       retries: 10
       start_period: 30s
 
+  mongo:
+    image: mongo:8
+    container_name: review-mongo
+    restart: unless-stopped
+    environment:
+      # Dev-only root user, same idea as the weak festival/festival MySQL account.
+      # The application authenticates against the admin database (see authSource in application.properties).
+      MONGO_INITDB_ROOT_USERNAME: review
+      MONGO_INITDB_ROOT_PASSWORD: review
+    ports:
+      # Port 27017 is free on this machine; inside the Docker network Mongo keeps 27017 too.
+      - "27017:27017"
+    volumes:
+      # Named volume so data survives container recreation.
+      - review-mongo-data:/data/db
+    healthcheck:
+      # $$ is resolved by Compose inside the container, so the password never appears in this file twice.
+      # The ping only succeeds after the root user exists, i.e. when authentication is fully initialized.
+      test: ["CMD-SHELL", "mongosh --quiet --eval \"db.adminCommand('ping').ok\" -u $$MONGO_INITDB_ROOT_USERNAME -p $$MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase admin"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
 volumes:
   festival-mysql-data:
+  review-mongo-data:
