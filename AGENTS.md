@@ -20,7 +20,8 @@ De volledige opdracht en de scope staan in `docs/opdracht.md`. Lees dat bestand 
 - De gebruiker werkt op **Windows** (PowerShell). Geef commando's in PowerShell-syntax.
 
 ## Technische keuzes (vast)
-- Java 21, Spring Boot 3.x, Maven (gebruik de Maven Wrapper `mvnw`)
+- Java 21, Spring Boot 4.x, Maven (gebruik de Maven Wrapper `mvnw`)
+  - **Waarom 4.x en niet 3.x:** Spring Boot 3.5 is sinds 30 juni 2026 end-of-life (geen OSS-ondersteuning meer) en start.spring.io genereert alleen nog 4.x. Let op de gewijzigde startnamen: `spring-boot-starter-webmvc` i.p.v. `spring-boot-starter-web` en teststarters per module (bv. `spring-boot-starter-webmvc-test`, `spring-boot-starter-data-jpa-test`).
 - Group id: `be.dries` — package per service: `be.dries.<servicenaam zonder streepje>` (bv. `be.dries.festivalservice`)
 - Lombok is toegestaan
 - Elke service staat in een eigen submap in de root van dit project

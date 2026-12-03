@@ -16,6 +16,8 @@ Technische minimumeisen van de docent:
 ## Dit oefenproject: verkleinde versie
 Zelfde technieken, maar **2 services** in plaats van 3. Alle code staat in deze ene map (monorepo).
 
+- **Spring Boot 4.x** (gegenereerd met 4.2.0), niet 3.x: 3.5 is sinds 30 juni 2026 end-of-life en start.spring.io levert geen 3.x meer. Daardoor heten de starters anders dan in 3.x (bv. `spring-boot-starter-webmvc` i.p.v. `spring-boot-starter-web`).
+
 - **festival-service** (MySQL): festivals met `id`, `name`, `location`, `startDate` (LocalDate).
   Wordt bij opstart gevuld met testdata (o.a. Tomorrowland, Rock Werchter).
 - **review-service** (MongoDB): reviews met `id`, `festivalId`, `author`, `rating` (1–5), `comment`.
