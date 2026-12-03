@@ -74,6 +74,7 @@ Onder `be.dries.<servicenaam>` staat per laag een eigen package:
   - Daarom moeten alle integratietestklassen dezelfde annotaties hebben (`@SpringBootTest` + `@ActiveProfiles("test")` + `@Import(TestcontainersConfiguration.class)`). Wijkt er één af, dan maakt Spring een nieuwe context aan en start de container opnieuw.
 - **Testcontainers 2.x:** de containerklassen zitten in `org.testcontainers.mysql` / `org.testcontainers.mongodb`, niet in de verouderde `org.testcontainers.containers`. Bij het `@Bean`-patroon is `testcontainers-junit-jupiter` **niet** nodig.
 - Seeders zijn schakelbaar via `app.seed.enabled` (`@ConditionalOnProperty`, standaard `true`): `src/test/resources/application-test.properties` zet ze uit, zodat tests hun eigen data opbouwen.
+- **Elke integratietest begint in `@BeforeEach` met `repository.deleteAll()`** en bouwt daarna pas de eigen testdata op. De container en de database worden gedeeld tussen testklassen, dus geen enkele test mag afhangen van wat een andere test heeft achtergelaten.
 - `.\mvnw.cmd test` vereist een draaiende Docker (lokaal Docker Desktop; GitHub Actions heeft Docker standaard).
 - Unit tests op de service-laag gebruiken Mockito (`@ExtendWith(MockitoExtension.class)`) en starten geen Spring-context.
 
