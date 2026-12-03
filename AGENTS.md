@@ -91,6 +91,18 @@ De gateway doet alleen routing. Hij heeft daarom **geen** `controller/`, `servic
 - **Geen pad-herschrijving:** de services serveren `/festivals` en `/reviews` zelf al, dus er is geen `StripPrefix`/`RewritePath`-filter nodig. Zo'n filter zou juist paden wegknippen die de services verwachten.
 - Geen database, geen `DataSeeder`, geen Lombok, geen validatie. De gateway heeft alleen `spring.application.name`, `server.port=8080` en de routes.
 
+## Containers (Dockerfiles)
+
+Elke service heeft een `Dockerfile` in zijn eigen map met twee stages. De images heten lokaal `<service>:local`.
+
+- **Build-stage:** `eclipse-temurin:21-jdk`, met de Maven Wrapper. Eerst alleen `.mvn/`, `mvnw` en `pom.xml` kopiëren en `dependency:go-offline` draaien, **daarna pas** `src/`. Zo kost een codewijziging geen nieuwe dependency-downloads. `chmod +x mvnw` is verplicht: Windows bewaart de executable-bit niet, dus zonder dat krijg je `Permission denied` in de Linux-build.
+- **Runtime-stage:** `eclipse-temurin:21-jre` (Ubuntu 26.04, bevat `curl`, `wget`, `useradd` en `groupadd`). De fat jar wordt `app.jar`; `target/*.jar` matcht alleen die jar, want het `.jar.original`-bestand eindigt niet op `.jar`.
+- **Nooit als root:** er wordt een systeemgebruiker `app` aangemaakt, de jar wordt met `--chown=app:app` gekopieerd en `USER app` staat vóór de `ENTRYPOINT`.
+- **`-DskipTests` in de image-build:** de tests draaien in de GitHub Actions-pipeline (stap 6), en Testcontainers kan binnen een `docker build` geen Docker starten. Let op: `-DskipTests` slaat alleen het *runnen* over, niet het compileren — daarom staat `src/test` bewust **niet** in `.dockerignore`.
+- **`.dockerignore` per component:** `target/`, IDE-bestanden, `.git/`, `.gitignore`, `mvnw.cmd` en `HELP.md`. `.mvn/` en `src/test` blijven er dus in.
+- **Actuator** zit in alle drie de services en exposeert **alleen** `/actuator/health` (`management.endpoints.web.exposure.include=health`, `management.endpoint.health.show-details=never`). Dat endpoint is de healthcheck in `docker-compose.yml` (stap 7); `curl` zit al in het JRE-image, dus er is geen extra `apt-get`-laag nodig.
+- De apps in de containers bereiken de dev-databanken op de host via `DB_HOST=host.docker.internal` (Windows/macOS Docker Desktop) — handig om een image los te testen.
+
 ## Handover
 Aan het einde van een sessie gebruikt de gebruiker `/handover`. Dat maakt een nieuw bestand in `docs/handovers/`.
 Bij de start van een nieuwe sessie gebruikt de gebruiker `/start`.
