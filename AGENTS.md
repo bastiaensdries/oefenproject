@@ -32,6 +32,9 @@ De volledige opdracht en de scope staan in `docs/opdracht.md`. Lees dat bestand 
 | festival-service | `festival-service/` | 8081 | MySQL (`festivaldb`) |
 | review-service | `review-service/` | 8082 | MongoDB (`reviewdb`) |
 | api-gateway | `api-gateway/` | 8080 | — |
+| MySQL (dev-container) | `docker-compose.dev.yml` | **3307** → 3306 | `festivaldb` |
+
+De dev-MySQL luistert op **host-poort 3307**, niet op 3306: poort 3306 is op deze machine al bezet door de lokale Windows-service `MySQL80`. Binnen het Docker-netwerk blijft de database op 3306 staan, dus in `docker-compose.yml` (stap 7) gebruiken de services `DB_PORT=3306` met de servicenaam als `DB_HOST`. De standaardwaarde in `application.properties` is daarom `DB_PORT:3307` (lokaal draaien vanaf de host) en kan via de omgevingsvariabele worden overschreven.
 
 ## Conventies (gelden voor alle services)
 
