@@ -18,6 +18,7 @@ De volledige opdracht en de scope staan in `docs/opdracht.md`. Lees dat bestand 
 - Is iets onduidelijk? Stel een vraag in plaats van te gokken.
 - Schrijf code en commentaar in het **Engels**, uitleg aan de gebruiker in het **Nederlands**.
 - De gebruiker werkt op **Windows** (PowerShell). Geef commando's in PowerShell-syntax.
+- **Nooit `git push`** (of iets anders publiceren) zonder uitdrukkelijk akkoord van de gebruiker in dat bericht. Lokaal committen mag wel.
 
 ## Technische keuzes (vast)
 - Java 21, Spring Boot 4.x, Maven (gebruik de Maven Wrapper `mvnw`)
